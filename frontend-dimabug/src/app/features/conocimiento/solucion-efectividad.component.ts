@@ -1,3 +1,5 @@
+/** bloque para marcar si una solución funcionó y ver estadísticas. Ayuda a saber qué guías son más útiles para el equipo. */
+
 import { DatePipe } from '@angular/common';
 import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -5,10 +7,7 @@ import { Subscription } from 'rxjs';
 import { EfectividadSolucion, ResultadoSolucion } from '../../core/models/conocimiento.model';
 import { ConocimientoService } from '../../core/services/conocimiento.service';
 
-/**
- * Pantalla de solución efectividad.
- * Carga los datos con su servicio y maneja lo que el usuario hace en la vista.
- */
+/** pantalla de solución efectividad. Carga los datos con su servicio y maneja lo que el usuario hace en la vista. */
 @Component({
   selector: 'app-solucion-efectividad',
   standalone: true,
@@ -19,6 +18,8 @@ import { ConocimientoService } from '../../core/services/conocimiento.service';
 export class SolucionEfectividadComponent implements OnChanges, OnDestroy {
   @Input({ required: true }) conocimientoId!: number;
   @Input({ required: true }) solucionId!: number;
+  /** el historial con nombres y comentarios solo lo ve el equipo de soporte. */
+  @Input() verHistorial = true;
 
   efectividad: EfectividadSolucion | null = null;
   cargando = false;
@@ -49,6 +50,7 @@ export class SolucionEfectividadComponent implements OnChanges, OnDestroy {
     this.cargarEfectividad();
   }
 
+  /** al salir cancela suscripciones y limpia recursos. */
   ngOnDestroy(): void {
     this.cargaSub?.unsubscribe();
     this.historialSub?.unsubscribe();

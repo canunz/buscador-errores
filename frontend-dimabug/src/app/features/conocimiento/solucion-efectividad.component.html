@@ -1,3 +1,4 @@
+<!-- marcar si una solución sirvió o no. -->
 <section class="efectividad" aria-label="Efectividad de la solución">
   <header class="voto-head">
     <h3>¿Funcionó la solución?</h3>
@@ -22,6 +23,7 @@
   </div>
 
   @if (panelAbierto) {
+    <!-- formulario de la pantalla. -->
     <form class="registro" (ngSubmit)="registrar()">
       <label class="comentario">
         Comentario opcional
@@ -34,6 +36,7 @@
         ></textarea>
         <span class="cuenta" [class.limite]="comentario.length >= 300">{{ comentario.length }} / 300</span>
       </label>
+      <!-- aviso de error. -->
       @if (errorRegistro) {
         <p class="alerta">{{ errorRegistro }}</p>
       }
@@ -72,34 +75,37 @@
     </dl>
   }
 
-  <button type="button" class="link" (click)="alternarHistorial()">
-    {{ historialVisible ? 'Ocultar historial' : 'Ver historial' }}
-  </button>
+  @if (verHistorial) {
+    <button type="button" class="link" (click)="alternarHistorial()">
+      {{ historialVisible ? 'Ocultar historial' : 'Ver historial' }}
+    </button>
 
-  @if (historialVisible) {
-    <div class="historial">
-      @if (errorHistorial) {
-        <p class="alerta">{{ errorHistorial }}</p>
-      } @else if (!historial.length && !cargandoHistorial) {
-        <p class="sin">Todavía no hay registros.</p>
-      } @else {
-        <ol>
-          @for (item of historial; track item.id) {
-            <li>
-              <div class="historial-top">
-                <strong [class.mal]="!item.funciono">{{ item.funciono ? 'Funcionó' : 'No funcionó' }}</strong>
-                <span>{{ item.usuario.nombre || 'Usuario' }}</span>
-                @if (item.fecha) {
-                  <time [attr.datetime]="item.fecha">{{ item.fecha | date: 'dd/MM/yyyy HH:mm' }}</time>
+      <!-- bloque: historial de votos -->
+    @if (historialVisible) {
+      <div class="historial">
+        @if (errorHistorial) {
+          <p class="alerta">{{ errorHistorial }}</p>
+        } @else if (!historial.length && !cargandoHistorial) {
+          <p class="sin">Todavía no hay registros.</p>
+        } @else {
+          <ol>
+            @for (item of historial; track item.id) {
+              <li>
+                <div class="historial-top">
+                  <strong [class.mal]="!item.funciono">{{ item.funciono ? 'Funcionó' : 'No funcionó' }}</strong>
+                  <span>{{ item.usuario.nombre || 'Usuario' }}</span>
+                  @if (item.fecha) {
+                    <time [attr.datetime]="item.fecha">{{ item.fecha | date: 'dd/MM/yyyy HH:mm' }}</time>
+                  }
+                </div>
+                @if (item.comentario) {
+                  <p>{{ item.comentario }}</p>
                 }
-              </div>
-              @if (item.comentario) {
-                <p>{{ item.comentario }}</p>
-              }
-            </li>
-          }
-        </ol>
-      }
-    </div>
+              </li>
+            }
+          </ol>
+        }
+      </div>
+    }
   }
 </section>

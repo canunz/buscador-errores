@@ -1,4 +1,7 @@
+<!-- un conocimiento: síntomas, causas, soluciones y materiales. -->
 <app-loading-modal [visible]="mostrandoCarga" [mensaje]="mensajeCarga" />
+
+<!-- aviso de error. -->
 
 @if (error && !item && !loading) {
   <p class="missing">
@@ -8,6 +11,7 @@
   </p>
 } @else if (item) {
   @let kb = item;
+  <!-- bloque: cabecera y datos del caso -->
   <article class="detail" [class.embebido]="embebido">
     @if (!embebido && !soloSolucion) {
     <p class="crumb">
@@ -147,6 +151,7 @@
       @if (sectionSuccess) { <p class="alert success">{{ sectionSuccess }}</p> }
     }
     @if (!soloSolucion) {
+    <!-- navegación de la pantalla. -->
     <nav class="pasos" aria-label="Pasos de la guía">
       @for (p of pasosGuia; track p.id) {
         <button
@@ -168,6 +173,7 @@
     }
 
     <div class="guia-unica">
+      <!-- bloque: paso 1 — síntomas -->
       @if (paso === 1) {
         <section class="guide">
           <header class="guide-head">
@@ -211,6 +217,7 @@
               <div class="form-modal-fondo"></div>
               <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-sintoma-titulo">
                 <h2 id="modal-sintoma-titulo">{{ editSintomaId ? 'Editar síntoma' : 'Agregar síntoma' }}</h2>
+                <!-- formulario de la pantalla. -->
                 <form class="editor en-modal" [formGroup]="sintomaForm" (ngSubmit)="guardarSintoma()">
                   <label class="full">
                     <span>Descripción del síntoma <span class="req">*</span></span>
@@ -229,6 +236,7 @@
         </section>
       }
 
+      <!-- bloque: paso 2 — causas -->
       @if (paso === 2) {
         <section class="guide warn">
           <header class="guide-head">
@@ -290,6 +298,7 @@
         </section>
       }
 
+      <!-- bloque: paso 3 — pruebas -->
       @if (paso === 3) {
         <section class="guide">
           <header class="guide-head">
@@ -336,6 +345,7 @@
                 @if (sectionError) { <p class="alert" role="alert">{{ sectionError }}</p> }
                 @if (modoPrueba === 'buscar') {
                   <label>Buscar por descripción o resultado esperado<input type="search" [formControl]="pruebaBusqueda" maxlength="300" /></label>
+                  <!-- estado de carga. -->
                   @if (cargandoPruebasCatalogo) { <p role="status">Cargando catálogo…</p> }
                   <form class="editor en-modal" [formGroup]="pruebaForm" (ngSubmit)="guardarPrueba()">
                     <label class="full">Prueba del catálogo<select formControlName="pruebaId"><option [ngValue]="null">Seleccione una prueba existente</option>
@@ -364,6 +374,7 @@
         </section>
       }
 
+      <!-- bloque: paso 4 — soluciones -->
       @if (paso === 4) {
         <section class="guide ok">
           <header class="guide-head">
@@ -443,8 +454,8 @@
                   <p class="empty-inline">Sin área asignada aún.</p>
                 }
 
-                @if (puedeGestionar() && kb.estado === 'PUBLICADO') {
-                  <app-solucion-efectividad [conocimientoId]="kb.id" [solucionId]="s.id" />
+                @if (kb.estado === 'PUBLICADO') {
+                  <app-solucion-efectividad [conocimientoId]="kb.id" [solucionId]="s.id" [verHistorial]="puedeGestionar()" />
                 }
 
                 @if (puedeGestionar() && solucionAsignacionId === s.id) {
@@ -533,6 +544,7 @@
         </section>
       }
 
+      <!-- bloque: paso 5 — materiales de apoyo -->
       @if (paso === 5) {
         <section class="guide materials-guide">
           <header class="guide-head">

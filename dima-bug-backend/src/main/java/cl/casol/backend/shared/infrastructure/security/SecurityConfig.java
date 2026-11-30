@@ -11,10 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.http.HttpMethod;
 
-/**
- * Configuración de seguridad: define qué rutas son públicas, qué rol necesita cada una
- * y en qué orden se revisa el token en cada petición.
- */
+/** Configuración de seguridad: define qué rutas son públicas, qué rol necesita cada una y en qué orden se revisa el token en cada petición. */
 @Configuration
 public class SecurityConfig {
 
@@ -75,6 +72,9 @@ public class SecurityConfig {
                         .hasAnyRole("ADMINISTRADOR", "TECNICO", "SOPORTE", "USUARIO")
                         // Las etiquetas las crea soporte al momento de etiquetar un ticket.
                         .requestMatchers("/api/etiquetas", "/api/etiquetas/**").hasAnyRole("SOPORTE", "TECNICO")
+                        // Cualquier usuario puede marcar si una solución le funcionó o no.
+                        .requestMatchers(HttpMethod.POST, "/api/conocimientos/*/soluciones/*/resultados")
+                        .hasAnyRole("ADMINISTRADOR", "TECNICO", "SOPORTE", "USUARIO")
                         .requestMatchers(HttpMethod.DELETE, "/api/conocimientos/*")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.GET,
