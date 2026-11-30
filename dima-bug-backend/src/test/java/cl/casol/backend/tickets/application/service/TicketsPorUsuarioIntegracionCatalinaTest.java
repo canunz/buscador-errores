@@ -14,16 +14,16 @@ class TicketsPorUsuarioIntegracionCatalinaTest {
 
     @Test void administradorConservaRankingYConteos() {
         var ranking = List.of(new TicketsPorUsuario(1, "Persona QA", "persona@example.invalid", 5, 3, 2));
-        when(e.tickets.contarPorSolicitante()).thenReturn(ranking);
+        when(e.tickets.contarPorTecnico()).thenReturn(ranking);
         assertEquals(ranking, servicio.ticketsPorUsuario(EMAIL_ADMIN));
-        verify(e.tickets).contarPorSolicitante();
+        verify(e.tickets).contarPorTecnico();
     }
     @Test void soporteNoAccedeACorreosNiConteosDelRanking() {
         assertThrows(AccesoTicketDenegadoException.class, () -> servicio.ticketsPorUsuario(EMAIL_SOPORTE));
-        verify(e.tickets, never()).contarPorSolicitante();
+        verify(e.tickets, never()).contarPorTecnico();
     }
     @Test void usuarioNoAccedeAlRanking() {
         assertThrows(AccesoTicketDenegadoException.class, () -> servicio.ticketsPorUsuario(EMAIL_USUARIO));
-        verify(e.tickets, never()).contarPorSolicitante();
+        verify(e.tickets, never()).contarPorTecnico();
     }
 }

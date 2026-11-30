@@ -31,10 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Adaptador de base de datos: implementa el puerto del repositorio usando JPA y MySQL.
- * Convierte entre el objeto Ticket del dominio y la tabla ticket (con TicketMapper).
- */
+/** Persistencia JPA de tickets, comentarios e historial. */
 @Component
 public class TicketRepositoryAdapter implements TicketRepositoryPort {
     private final TicketJpaRepository tickets;
@@ -51,7 +48,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
         this.historial = historial;
     }
 
-    /** Guarda el ticket y sus comentarios e historial nuevos. */
+    /** Guarda el ticket y los comentarios o historial nuevos. */
     @Override
     public Ticket guardar(Ticket ticket) {
         TicketEntity guardado = tickets.save(TicketMapper.toEntity(ticket));
@@ -63,19 +60,19 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
         return buscarPorId(ticketId).orElseThrow(() -> new TicketNoEncontradoException(ticketId));
     }
 
-    // Devuelve solicitante de.
+    /** Id del solicitante del ticket. */
     @Override
     public Optional<Integer> solicitanteDe(Long ticketId) {
         return tickets.solicitanteDe(ticketId);
     }
 
-    // Devuelve comentario interno.
+    /** Indica si el comentario es interno. */
     @Override
     public Optional<Boolean> comentarioInterno(Long ticketId, Long comentarioId) {
         return comentarios.internoDe(ticketId, comentarioId);
     }
 
-    /** Busca un ticket con sus comentarios e historial. */
+    /** Detalle con comentarios e historial. */
     @Override
     public Optional<Ticket> buscarPorId(Long id) {
         return tickets.findById(id).map(entity -> TicketMapper.toDomain(entity,
@@ -83,7 +80,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
                 historial.findAllByTicketIdOrderByFechaAscIdAsc(id).stream().map(TicketMapper::toDomain).toList()));
     }
 
-    /** Lista paginada con los filtros, del más nuevo al más antiguo. */
+    /** Listado paginado filtrado, del más reciente al más antiguo. */
     @Override
     public PaginaTickets<Ticket> buscar(FiltroTickets filtro, int pagina, int tamano) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
@@ -105,6 +102,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
     }
 
     // Lista ligero.
+    /** Listado liviano en una consulta nativa. */
     @Override
     public List<ResumenTicketFila> listarLigero(Integer solicitanteId, int limite) {
         @SuppressWarnings("unchecked")
@@ -198,6 +196,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
     }
 
     /** Cuenta tickets por estado, críticos activos y sin técnico. */
+    /** Totales por estado, críticos y sin técnico. */
     @Override
     public ConteoTickets contar(Integer solicitanteId) {
         java.util.Map<EstadoTicket, Long> porEstado = new java.util.EnumMap<>(EstadoTicket.class);
@@ -210,12 +209,9 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
         return new ConteoTickets(porEstado, criticos, sinTecnico);
     }
 
-    /**
-     * Agrupa los tickets por la persona que los creó.
-     * Se cuentan todos, los que siguen activos y los que ya se resolvieron o cerraron.
-     */
+    /** Agrupa los tickets por el técnico que los tiene asignados. */
     @Override
-    public List<TicketsPorUsuario> contarPorSolicitante() {
+    public List<TicketsPorUsuario> contarPorTecnico() {
         @SuppressWarnings("unchecked")
         List<Object[]> filas = entityManager.createNativeQuery("""
                 SELECT u.usuario_id, u.usuario_nombre, u.usuario_email,
@@ -223,7 +219,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
                        SUM(CASE WHEN t.estado IN ('ABIERTO', 'EN_PROGRESO', 'EN_ESPERA') THEN 1 ELSE 0 END),
                        SUM(CASE WHEN t.estado IN ('RESUELTO', 'CERRADO') THEN 1 ELSE 0 END)
                 FROM ticket t
-                JOIN u_usuario u ON u.usuario_id = t.solicitante_id
+                JOIN u_usuario u ON u.usuario_id = t.asignado_id
                 GROUP BY u.usuario_id, u.usuario_nombre, u.usuario_email
                 ORDER BY COUNT(t.id) DESC, u.usuario_nombre ASC
                 """).getResultList();
@@ -243,7 +239,7 @@ public class TicketRepositoryAdapter implements TicketRepositoryPort {
         return valor == null ? 0L : ((Number) valor).longValue();
     }
 
-    /** Siguiente número del año para el código del ticket. */
+    /** Siguiente correlativo del año. */
     @Override
     public int siguienteCorrelativo(int anio) {
         String prefijo = Ticket.prefijoCodigo(anio);

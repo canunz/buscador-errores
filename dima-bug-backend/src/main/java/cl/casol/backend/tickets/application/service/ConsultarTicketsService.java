@@ -31,10 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Servicio de consultar tickets (módulo de tickets).
- * Aquí van las reglas de negocio; para leer o guardar datos usa los puertos de salida.
- */
+/** Consulta tickets: listado, detalle, conteos y sugerencias. */
 @Service
 @Transactional(readOnly = true)
 public class ConsultarTicketsService implements ConsultarTicketsUseCase {
@@ -63,7 +60,7 @@ public class ConsultarTicketsService implements ConsultarTicketsUseCase {
         this(tickets, conocimiento, contexto, id -> java.util.Optional.empty());
     }
 
-    // Lista el filtro.
+    /** Lista tickets con filtros y visibilidad por rol. */
     @Override
     public PaginaTickets<TicketVista> listar(FiltroTickets filtro, int pagina, int tamano, String emailAutenticado) {
         ActorTicket actor = contexto.actor(emailAutenticado);
@@ -96,24 +93,24 @@ public class ConsultarTicketsService implements ConsultarTicketsUseCase {
                 resultado.tamano(), resultado.totalElementos());
     }
 
-    // Devuelve conteo.
+    /** Totales por estado según el alcance del actor. */
     @Override
     public ConteoTickets conteo(String emailAutenticado) {
         ActorTicket actor = contexto.actor(emailAutenticado);
         return tickets.contar(actor.esStaff() ? null : actor.id());
     }
 
-    // Lista cuántos tickets creó cada persona. Si quien consulta no es administrador, se rechaza.
+    /** Ranking de tickets por solicitante (solo administrador). */
     @Override
     public List<TicketsPorUsuario> ticketsPorUsuario(String emailAutenticado) {
         ActorTicket actor = contexto.actor(emailAutenticado);
         if (!actor.esAdministrador()) {
             throw new AccesoTicketDenegadoException("Solo el administrador puede ver los tickets por usuario.");
         }
-        return tickets.contarPorSolicitante();
+        return tickets.contarPorTecnico();
     }
 
-    // Devuelve detalle.
+    /** Detalle del ticket visible para el actor. */
     @Override
     public TicketVista detalle(Long ticketId, String emailAutenticado) {
         ActorTicket actor = contexto.actor(emailAutenticado);
@@ -157,7 +154,7 @@ public class ConsultarTicketsService implements ConsultarTicketsUseCase {
         return new TicketVista(ticket, fila.etiquetas(), usuarios, null, null, List.of());
     }
 
-    // Devuelve sugerencias.
+    /** Sugiere conocimientos si el texto tiene largo mínimo. */
     @Override
     public List<ConocimientoSugerido> sugerencias(String texto) {
         if (texto == null || texto.strip().length() < MIN_LARGO_SUGERENCIA) return List.of();

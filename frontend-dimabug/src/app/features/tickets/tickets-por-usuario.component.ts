@@ -2,14 +2,10 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { TicketsPorUsuario } from '../../core/models/ticket.model';
 import { TicketService } from '../../core/services/ticket.service';
 
-/** Colores de los avatares; se repiten si hay más personas que colores. */
+/** colores de los avatares; se repiten si hay más personas que colores. */
 const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9', '#64748b'];
 
-/**
- * Panel del administrador: cuántos tickets ha creado cada persona.
- * A la izquierda va el ranking con una barra por usuario (resueltos en verde, activos en naranjo).
- * A la derecha, un resumen con el porcentaje de tickets resueltos y quién reporta más.
- */
+/** panel del administrador: cuántos tickets ha tomado y resuelto cada técnico. A la izquierda va el ranking con una barra por usuario (resueltos en verde, activos en naranjo). A la derecha, un resumen con el porcentaje de tickets resueltos y quién reporta más. */
 @Component({
   selector: 'app-tickets-por-usuario',
   standalone: true,
@@ -18,13 +14,13 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       <header class="tpu-cabecera">
         <div>
           <p class="tpu-eyebrow">Actividad</p>
-          <h2 id="tpu-titulo">Tickets por usuario</h2>
-          <p class="tpu-bajada">Quién está reportando problemas y cómo van sus casos.</p>
+          <h2 id="tpu-titulo">Tickets por técnico</h2>
+          <p class="tpu-bajada">Qué técnico toma más tickets y cuántos resuelve.</p>
         </div>
         @if (filas().length) {
           <div class="tpu-pills">
             <span class="tpu-pill">{{ totalTickets() }} tickets</span>
-            <span class="tpu-pill suave">{{ filas().length }} usuarios</span>
+            <span class="tpu-pill suave">{{ filas().length }} técnicos</span>
           </div>
         }
       </header>
@@ -39,12 +35,12 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
           <button type="button" (click)="cargar()">Reintentar</button>
         </p>
       } @else if (!filas().length) {
-        <p class="tpu-estado">Todavía nadie ha creado tickets.</p>
+        <p class="tpu-estado">Todavía ningún técnico ha tomado tickets.</p>
       } @else {
         <div class="tpu-cuerpo">
           <div class="tpu-ranking">
             <div class="tpu-columnas" aria-hidden="true">
-              <span>Usuario</span>
+              <span>Técnico</span>
               <span>Tickets</span>
             </div>
             <ol class="tpu-lista">
@@ -72,7 +68,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
 
             @if (filas().length > limite) {
               <button type="button" class="tpu-ver-mas" (click)="verTodos.set(!verTodos())">
-                {{ verTodos() ? 'Ver menos' : 'Ver los ' + filas().length + ' usuarios' }}
+                {{ verTodos() ? 'Ver menos' : 'Ver los ' + filas().length + ' técnicos' }}
               </button>
             }
           </div>
@@ -95,7 +91,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
                 <dd>{{ totalActivos() }}</dd>
               </div>
               <div>
-                <dt>Promedio por usuario</dt>
+                <dt>Promedio por técnico</dt>
                 <dd>{{ promedio() }}</dd>
               </div>
             </dl>
@@ -104,7 +100,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
               <div class="tpu-destacado">
                 <span class="tpu-avatar grande" [style.background]="color(0)" aria-hidden="true">{{ iniciales(top.nombre) }}</span>
                 <div>
-                  <small>Quien más reporta</small>
+                  <small>Quien más tickets toma</small>
                   <strong>{{ top.nombre }}</strong>
                   <span>{{ top.total }} tickets · {{ participacion(top.total) }}% del total</span>
                 </div>
@@ -129,7 +125,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
     }
 
-    /* ---------- Cabecera ---------- */
+    /* Cabecera */
 
     .tpu-cabecera {
       display: flex;
@@ -183,7 +179,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       color: #1e4fd6;
     }
 
-    /* ---------- Cuerpo en dos columnas ---------- */
+    /* Cuerpo en dos columnas */
 
     .tpu-cuerpo {
       display: grid;
@@ -350,7 +346,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       background: #eef3ff;
     }
 
-    /* ---------- Resumen con anillo ---------- */
+    /* Resumen con anillo */
 
     .tpu-resumen {
       display: grid;
@@ -464,7 +460,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       font-size: 12.5px;
     }
 
-    /* ---------- Estados ---------- */
+    /* Estados */
 
     .tpu-estado {
       margin: 0;
@@ -511,7 +507,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
       to { background-position: -200% 0; }
     }
 
-    /* En pantallas chicas el resumen pasa abajo del ranking. */
+    /* en pantallas chicas el resumen pasa abajo del ranking. */
     @media (max-width: 900px) {
       .tpu-cuerpo {
         grid-template-columns: 1fr;
@@ -536,7 +532,7 @@ const COLORES = ['#1e4fd6', '#7c5cf0', '#12a089', '#f2761f', '#e0457b', '#0ea5e9
 export class TicketsPorUsuarioComponent implements OnInit {
   private readonly tickets = inject(TicketService);
 
-  /** Cuántas personas se muestran antes de apretar "Ver todos". */
+  /** cuántas personas se muestran antes de apretar "Ver todos". */
   readonly limite = 6;
 
   readonly filas = signal<TicketsPorUsuario[]>([]);
@@ -550,24 +546,25 @@ export class TicketsPorUsuarioComponent implements OnInit {
   readonly totalResueltos = computed(() => this.filas().reduce((suma, fila) => suma + fila.resueltos, 0));
   readonly primero = computed(() => this.filas()[0] ?? null);
 
-  /** Porcentaje de tickets resueltos o cerrados sobre el total. */
+  /** porcentaje de tickets resueltos o cerrados sobre el total. */
   readonly porcentajeResueltos = computed(() =>
     this.totalTickets() ? Math.round((this.totalResueltos() / this.totalTickets()) * 100) : 0,
   );
 
-  /** Tickets promedio por persona, con un decimal. */
+  /** tickets promedio por persona, con un decimal. */
   readonly promedio = computed(() =>
     this.filas().length ? (this.totalTickets() / this.filas().length).toFixed(1).replace('.', ',') : '0',
   );
 
-  /** La barra más larga es la de quien tiene más tickets; las demás se miden contra ella. */
+  /** la barra más larga es la de quien tiene más tickets; las demás se miden contra ella. */
   private readonly maximo = computed(() => Math.max(1, ...this.filas().map((fila) => fila.total)));
 
+  /** al entrar a la pantalla carga los datos iniciales. */
   ngOnInit(): void {
     this.cargar();
   }
 
-  // Pide los datos al backend.
+  /** pide los datos al backend. */
   cargar(): void {
     this.cargando.set(true);
     this.error.set('');
@@ -583,22 +580,22 @@ export class TicketsPorUsuarioComponent implements OnInit {
     });
   }
 
-  // Porcentaje de la barra respecto a quien tiene más tickets.
+  /** porcentaje de la barra respecto a quien tiene más tickets. */
   ancho(cantidad: number): number {
     return (cantidad / this.maximo()) * 100;
   }
 
-  // Parte del total que corresponde a una persona.
+  /** parte del total que corresponde a una persona. */
   participacion(cantidad: number): number {
     return this.totalTickets() ? Math.round((cantidad / this.totalTickets()) * 100) : 0;
   }
 
-  // Color del avatar según la posición en el ranking.
+  /** color del avatar según la posición en el ranking. */
   color(posicion: number): string {
     return COLORES[posicion % COLORES.length];
   }
 
-  // Iniciales del nombre y apellido para el avatar (ej. "Catalina Núñez" → "CN").
+  /** iniciales del nombre y apellido para el avatar (ej. "Catalina Núñez" → "CN"). */
   iniciales(nombre: string): string {
     const partes = (nombre ?? '').trim().split(/\s+/).filter(Boolean);
     const letras = partes.length > 1 ? partes[0][0] + partes[1][0] : (partes[0] ?? '?').slice(0, 2);
